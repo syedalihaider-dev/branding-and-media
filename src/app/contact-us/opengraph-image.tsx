@@ -1,3 +1,4 @@
+import { site } from "@/content/site";
 import { ogSize, renderOg } from "@/lib/og";
 
 export const alt = "Contact Branding & Media — let's make your name known";
@@ -9,6 +10,6 @@ export default function OpengraphImage() {
     kicker: "Contact",
     line: "Let's make your name",
     accent: "known.",
-    footnote: "Your first conversation is free. Call (332) 203-2361 or send an enquiry.",
+    footnote: `Your first conversation is free. Call ${site.phone.display} or send an enquiry.`,
   });
 }

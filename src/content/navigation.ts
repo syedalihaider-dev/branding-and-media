@@ -195,6 +195,12 @@ export const pageLinks = [
   { label: "Contact Us", href: "/contact-us" },
 ] as const;
 
+/** Legal documents — linked from the footer's bottom row. */
+export const legalLinks = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+] as const;
+
 /**
  * Service pages that exist. Until a page is built its links are not
  * prefetched (avoids background 404s); add the href here when it ships.

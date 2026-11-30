@@ -1,6 +1,6 @@
 import { contactMeta } from "@/content/contact";
 import { site } from "@/content/site";
-import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, JsonLd, pageMetadata, postalAddressJsonLd } from "@/lib/seo";
 import { ContactHero } from "@/components/Contact/ContactHero";
 import { ContactEnquiry } from "@/components/Contact/ContactEnquiry";
 import { ContactDirect } from "@/components/Contact/ContactDirect";
@@ -24,19 +24,12 @@ const contactPageJsonLd = {
     url: site.url,
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+1-332-203-2361",
+      telephone: site.phone.schema,
       contactType: "customer service",
       areaServed: "Worldwide",
       availableLanguage: "English",
     },
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      addressLocality: site.address.locality,
-      addressRegion: site.address.region,
-      postalCode: site.address.postalCode,
-      addressCountry: site.address.country,
-    },
+    address: postalAddressJsonLd(),
   },
 };
 

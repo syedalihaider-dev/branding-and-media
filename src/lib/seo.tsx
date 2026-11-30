@@ -39,6 +39,18 @@ export function pageMetadata({
   };
 }
 
+/** schema.org PostalAddress for the company — from the central contact config. */
+export function postalAddressJsonLd() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: site.address.street,
+    addressLocality: site.address.locality,
+    addressRegion: site.address.region,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.country,
+  };
+}
+
 /** BreadcrumbList JSON-LD for an inner page. */
 export function breadcrumbJsonLd(name: string, path: string) {
   return {

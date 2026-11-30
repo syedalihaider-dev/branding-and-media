@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pageLinks, prefetchFor, serviceGroups } from "@/content/navigation";
+import { legalLinks, pageLinks, prefetchFor, serviceGroups } from "@/content/navigation";
 import { offices, reviewPlatforms, site } from "@/content/site";
 import { FooterCurtain } from "./FooterCurtain";
 import styles from "./Footer.module.css";
@@ -23,7 +23,7 @@ export function Footer() {
           <address className={styles.addr}>
             {site.address.street}
             <br />
-            {site.address.locality}, {site.address.region} {site.address.postalCode}
+            {site.address.cityLine}
           </address>
           <ul className={styles.pages}>
             {pageLinks.map((p) => (
@@ -75,6 +75,13 @@ export function Footer() {
         <p>
           © {site.name}. {site.descriptor}.
         </p>
+        <ul className={styles.legalLinks}>
+          {legalLinks.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href}>{l.label}</Link>
+            </li>
+          ))}
+        </ul>
         <p>Reviewed on {reviewPlatforms.join(" · ")}</p>
       </div>
     </FooterCurtain>

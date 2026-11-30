@@ -178,6 +178,36 @@
   color: var(--muted-on-light);
 }
 
+.legalLinks {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.legalLinks a {
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.5s var(--ease-out),
+    color 0.3s ease;
+}
+
+.legalLinks a:hover,
+.legalLinks a:focus-visible {
+  color: var(--signal);
+  background-size: 100% 1px;
+}
+
+@media (max-width: 767.98px) {
+  .legal {
+    flex-wrap: wrap;
+  }
+
+  .legalLinks {
+    order: -1;
+    width: 100%;
+  }
+}
+
 /* Curtain reveal — enabled by FooterCurtain only when the footer fits. */
 .footer[data-curtain="on"] {
   height: var(--footer-h);

@@ -124,7 +124,7 @@ export function MobileMenu({
           {site.phone.display}
         </a>
         <address className={styles.addr}>
-          {site.address.street}, {site.address.locality}, {site.address.region} {site.address.postalCode}
+          {site.address.full}
         </address>
         <Link href="/contact-us" className={styles.start} onClick={onNavigate}>
           <span>Start a project</span>

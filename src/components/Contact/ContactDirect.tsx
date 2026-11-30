@@ -5,7 +5,7 @@ import { ContactDirectMotion } from "./ContactDirectMotion";
 import styles from "./ContactDirect.module.css";
 
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${site.address.street}, ${site.address.locality}, ${site.address.region} ${site.address.postalCode}`,
+  site.address.full,
 )}`;
 
 /**
@@ -43,7 +43,7 @@ export function ContactDirect() {
           <address className={styles.address}>
             {site.address.street}
             <br />
-            {site.address.locality}, {site.address.region} {site.address.postalCode}
+            {site.address.cityLine}
           </address>
           <a href={mapsHref} className={styles.mapLink} target="_blank" rel="noopener noreferrer">
             Get directions <span aria-hidden="true">↗</span>

@@ -4,6 +4,7 @@ import { SmoothScroll } from "@/components/SmoothScroll/SmoothScroll";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { site } from "@/content/site";
+import { postalAddressJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 // Variable grotesk with a width axis — lets one family span condensed
@@ -73,15 +74,8 @@ const organizationJsonLd = {
   url: site.url,
   logo: `${site.url}/brand/mark.png`,
   description: site.description,
-  telephone: "+1-332-203-2361",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.street,
-    addressLocality: site.address.locality,
-    addressRegion: site.address.region,
-    postalCode: site.address.postalCode,
-    addressCountry: site.address.country,
-  },
+  telephone: site.phone.schema,
+  address: postalAddressJsonLd(),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { liveGroups, serviceGroups } from "@/content/navigation";
+import { legalLinks, liveGroups, serviceGroups } from "@/content/navigation";
 import { site } from "@/content/site";
 
 /** Service pages that are live. Other groups join as they're built. */
@@ -14,6 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site.url}${s.href}`,
       changeFrequency: "monthly" as const,
       priority: 0.9,
+    })),
+    ...legalLinks.map((l) => ({
+      url: `${site.url}${l.href}`,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
     })),
   ];
 }

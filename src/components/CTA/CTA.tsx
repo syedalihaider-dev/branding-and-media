@@ -55,7 +55,7 @@ export function CTA() {
             <address className={styles.address}>
               {site.address.street}
               <br />
-              {site.address.locality}, {site.address.region} {site.address.postalCode}
+              {site.address.cityLine}
             </address>
           </div>
         </div>

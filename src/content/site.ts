@@ -3,6 +3,26 @@
  * All content is drawn from the existing brandingandmedia.com site.
  */
 
+/*
+ * ── Company contact details ────────────────────────────────────────────
+ * The ONLY place the phone number, address and emails are written.
+ * Header, mobile menu, footer, CTAs, service pages, contact page, legal
+ * pages, social cards and JSON-LD all read from `site` below — change a
+ * value here and the whole site follows.
+ */
+/** US number, 10 digits — display, tel: link and schema format derive from it. */
+const PHONE_DIGITS = "3322032361";
+const ADDRESS = {
+  street: "539 W. Commerce St #1852",
+  locality: "Dallas",
+  region: "TX",
+  postalCode: "75208",
+  country: "US",
+} as const;
+const PRIVACY_EMAIL = "policy@brandingandmedia.com";
+
+const [area, exchange, line] = [PHONE_DIGITS.slice(0, 3), PHONE_DIGITS.slice(3, 6), PHONE_DIGITS.slice(6)];
+
 export const site = {
   name: "Branding and Media",
   shortName: "Branding & Media",
@@ -12,13 +32,24 @@ export const site = {
     "Turning people and businesses into impactful brands — powered by humans, ideas and data.",
   description:
     "Branding and Media is a global integrated marketing and communication agency turning people and businesses into impactful brands through branding, strategy, marketing, media, communications, content and technology.",
-  phone: { display: "(332) 203-2361", href: "tel:+13322032361" },
+  phone: {
+    /** (332) 203-2361 */
+    display: `(${area}) ${exchange}-${line}`,
+    /** tel:+13322032361 */
+    href: `tel:+1${PHONE_DIGITS}`,
+    /** +1-332-203-2361 — schema.org telephone */
+    schema: `+1-${area}-${exchange}-${line}`,
+  },
   address: {
-    street: "539 W. Commerce St #1852",
-    locality: "Dallas",
-    region: "TX",
-    postalCode: "75208",
-    country: "US",
+    ...ADDRESS,
+    /** "Dallas, TX 75208" */
+    cityLine: `${ADDRESS.locality}, ${ADDRESS.region} ${ADDRESS.postalCode}`,
+    /** "539 W. Commerce St #1852, Dallas, TX 75208" */
+    full: `${ADDRESS.street}, ${ADDRESS.locality}, ${ADDRESS.region} ${ADDRESS.postalCode}`,
+  },
+  email: {
+    /** Privacy / data-protection requests (named in the Privacy Policy). */
+    privacy: PRIVACY_EMAIL,
   },
 } as const;
 
