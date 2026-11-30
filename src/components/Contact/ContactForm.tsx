@@ -12,6 +12,7 @@ import {
   type EnquiryState,
 } from "@/lib/enquiry";
 import { gsap, MQ } from "@/lib/gsap";
+import { LEAD_META } from "@/lib/leads/forms";
 import styles from "./ContactForm.module.css";
 
 const initial: EnquiryState = { status: "idle" };
@@ -28,6 +29,16 @@ function EnquiryForm({ onReset }: { onReset: () => void }) {
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [seen, setSeen] = useState(state);
   const formRef = useRef<HTMLFormElement>(null);
+  const pageRef = useRef<HTMLInputElement>(null);
+  const startedRef = useRef<HTMLInputElement>(null);
+
+  // Lead context: which page this was sent from, and when the form became
+  // usable (instant submissions are bots). Set as defaultValue so React's
+  // post-action form reset keeps them.
+  useEffect(() => {
+    if (pageRef.current) pageRef.current.defaultValue = window.location.href;
+    if (startedRef.current) startedRef.current.defaultValue = String(Date.now());
+  }, []);
 
   // Adopt server-side errors when a new response arrives.
   if (state !== seen) {
@@ -61,6 +72,7 @@ function EnquiryForm({ onReset }: { onReset: () => void }) {
   };
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (pageRef.current) pageRef.current.value = window.location.href;
     const data = new FormData(e.currentTarget);
     const next: EnquiryErrors = {};
     FIELDS.forEach((f) => {
@@ -127,6 +139,9 @@ function EnquiryForm({ onReset }: { onReset: () => void }) {
 
       <Field index="06" name="message" label="Tell us about your project" as="textarea" required
         error={errors.message} onBlur={onBlur} onChange={onChange} />
+
+      <input ref={pageRef} type="hidden" name={LEAD_META.page} />
+      <input ref={startedRef} type="hidden" name={LEAD_META.startedAt} />
 
       {/* Honeypot — hidden from people and assistive tech */}
       <div className={styles.trap} aria-hidden="true">
