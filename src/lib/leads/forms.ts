@@ -57,6 +57,9 @@ export type LeadFormId = keyof typeof leadForms;
 export const LEAD_META = {
   /** Full URL of the page the form was submitted from (set client-side). */
   page: "_page",
-  /** Epoch ms when the form became interactive — fills faster than a human can are bots. */
-  startedAt: "_t",
+  /**
+   * Milliseconds the form was open before submit, measured entirely on the
+   * visitor's own clock (so device clock skew can't distort it).
+   */
+  elapsed: "_e",
 } as const;

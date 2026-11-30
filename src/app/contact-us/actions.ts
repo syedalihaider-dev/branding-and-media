@@ -3,7 +3,7 @@
 import { serviceGroups } from "@/content/navigation";
 import { site } from "@/content/site";
 import { readEnquiry, validateEnquiry, type EnquiryState } from "@/lib/enquiry";
-import { deliverLead, isSpam } from "@/lib/leads/deliver";
+import { deliverLead } from "@/lib/leads/deliver";
 
 /** The only service choices the form offers; anything else is discarded. */
 const INTERESTS = new Set([...serviceGroups.flatMap((g) => g.services.map((s) => s.label)), "Not sure yet"]);
@@ -14,9 +14,6 @@ const INTERESTS = new Set([...serviceGroups.flatMap((g) => g.services.map((s) =>
  * every field plus page, IP and location to the sales team over SMTP.
  */
 export async function sendEnquiry(_prev: EnquiryState, form: FormData): Promise<EnquiryState> {
-  // Bots get a convincing success and nothing is sent.
-  if (isSpam("contact-us", form)) return { status: "success", firstName: "" };
-
   const values = readEnquiry(form);
   const errors = validateEnquiry(values);
   if (values.interests.some((i) => !INTERESTS.has(i))) errors.interests = "Please choose from the listed services.";
@@ -24,6 +21,7 @@ export async function sendEnquiry(_prev: EnquiryState, form: FormData): Promise<
     return { status: "error", errors, message: "Please check the highlighted fields." };
   }
 
+  // Success is returned ONLY after the SMTP server accepts the message.
   const result = await deliverLead("contact-us", form);
   if (!result.ok) {
     return {

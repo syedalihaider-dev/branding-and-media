@@ -30,14 +30,14 @@ function EnquiryForm({ onReset }: { onReset: () => void }) {
   const [seen, setSeen] = useState(state);
   const formRef = useRef<HTMLFormElement>(null);
   const pageRef = useRef<HTMLInputElement>(null);
-  const startedRef = useRef<HTMLInputElement>(null);
+  const elapsedRef = useRef<HTMLInputElement>(null);
+  const mountedAt = useRef(0);
 
-  // Lead context: which page this was sent from, and when the form became
-  // usable (instant submissions are bots). Set as defaultValue so React's
-  // post-action form reset keeps them.
+  // Lead context: which page this was sent from (defaultValue survives
+  // React's post-action form reset), and when the form became usable.
   useEffect(() => {
     if (pageRef.current) pageRef.current.defaultValue = window.location.href;
-    if (startedRef.current) startedRef.current.defaultValue = String(Date.now());
+    mountedAt.current = Date.now();
   }, []);
 
   // Adopt server-side errors when a new response arrives.
@@ -73,6 +73,7 @@ function EnquiryForm({ onReset }: { onReset: () => void }) {
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     if (pageRef.current) pageRef.current.value = window.location.href;
+    if (elapsedRef.current && mountedAt.current) elapsedRef.current.value = String(Date.now() - mountedAt.current);
     const data = new FormData(e.currentTarget);
     const next: EnquiryErrors = {};
     FIELDS.forEach((f) => {
@@ -141,7 +142,7 @@ function EnquiryForm({ onReset }: { onReset: () => void }) {
         error={errors.message} onBlur={onBlur} onChange={onChange} />
 
       <input ref={pageRef} type="hidden" name={LEAD_META.page} />
-      <input ref={startedRef} type="hidden" name={LEAD_META.startedAt} />
+      <input ref={elapsedRef} type="hidden" name={LEAD_META.elapsed} />
 
       {/* Honeypot — hidden from people and assistive tech */}
       <div className={styles.trap} aria-hidden="true">

@@ -11,12 +11,14 @@ import { clientIp, resolveVisitor } from "./visitor";
  * The single lead pipeline every form uses:
  *
  *   form → server action (form-specific validation)
- *        → isSpam()      honeypot + too-fast submissions, silently dropped
  *        → deliverLead() throttle → collect ALL fields → page URL
- *                        → IP + location → build email → SMTP → recipients
+ *                        → IP + location → spam signals → build email
+ *                        → SMTP → { ok: true } only once the server accepts it
  *
- * Errors are logged here in full; callers only learn ok / not ok, so no
- * technical detail ever reaches the visitor.
+ * Nothing is ever dropped silently: a submission that trips a spam signal
+ * is still delivered, flagged "[Possible spam]", so a false positive can
+ * never cost a real lead. Errors are logged here in full; callers only
+ * learn ok / not ok, so no technical detail reaches the visitor.
  */
 
 export type DeliverResult = { ok: true } | { ok: false; reason: "throttled" | "failed" };
@@ -24,17 +26,19 @@ export type DeliverResult = { ok: true } | { ok: false; reason: "throttled" | "f
 const MAX_VALUE = 5000;
 const MIN_FILL_MS = 2500;
 
-/* ---------- spam ---------- */
+/* ---------- spam signals (flag, never drop) ---------- */
 
-export function isSpam(formId: LeadFormId, form: FormData): boolean {
-  const def: LeadFormDef = leadForms[formId];
+function spamSignals(def: LeadFormDef, form: FormData): string[] {
+  const signals: string[] = [];
   const trap = def.honeypot ? form.get(def.honeypot) : null;
-  if (typeof trap === "string" && trap.trim() !== "") return true;
+  if (typeof trap === "string" && trap.trim() !== "") signals.push("Hidden anti-bot field was filled in");
 
-  // Filled faster than a person could? (Absent without JS — then allowed.)
-  const started = Number(form.get(LEAD_META.startedAt));
-  if (Number.isFinite(started) && started > 0 && Date.now() - started < MIN_FILL_MS) return true;
-  return false;
+  // Measured on the visitor's own clock. Absent without JS — then no signal.
+  const raw = form.get(LEAD_META.elapsed);
+  const elapsed = typeof raw === "string" && raw !== "" ? Number(raw) : NaN;
+  if (Number.isFinite(elapsed) && elapsed >= 0 && elapsed < MIN_FILL_MS)
+    signals.push(`Submitted ${(elapsed / 1000).toFixed(1)}s after the form opened`);
+  return signals;
 }
 
 /*
@@ -145,14 +149,22 @@ export async function deliverLead(formId: LeadFormId, form: FormData): Promise<D
     return { ok: false, reason: "throttled" };
   }
 
+  const { config, missing } = smtpConfig();
+  const signals = spamSignals(def, form);
+  // Safe diagnostics — presence only, never values.
+  console.info(
+    `[leads] ${formId} submission received · smtp configured: ${config ? "yes" : `NO (missing ${missing.join(", ")})`} · spam signals: ${signals.length ? signals.join("; ") : "none"}`,
+  );
+
   const lead: Lead = {
     formName: def.name,
     ...collect(def, form),
     pageUrl: pageUrl(form, h),
     visitor: await resolveVisitor(h),
     submittedAt: new Date(),
+    spamSignals: signals,
   };
-  const subject = subjectFor(def, form);
+  const subject = (signals.length ? "[Possible spam] " : "") + subjectFor(def, form);
   const mail = {
     to: leadRecipients(),
     subject,
@@ -161,7 +173,6 @@ export async function deliverLead(formId: LeadFormId, form: FormData): Promise<D
     replyTo: replyTo(def, form),
   };
 
-  const { config, missing } = smtpConfig();
   if (!config) {
     if (process.env.NODE_ENV !== "production") {
       console.info(`[leads] SMTP not configured (missing ${missing.join(", ")}). Lead not sent:\n\n${subject}\n\n${mail.text}`);
@@ -173,8 +184,14 @@ export async function deliverLead(formId: LeadFormId, form: FormData): Promise<D
 
   try {
     const info = await sendMail(config, mail);
-    if (info.rejected?.length) console.warn("[leads] Some recipients were rejected:", info.rejected);
-    console.info(`[leads] ${formId} lead sent (${info.messageId}) to ${info.accepted?.length ?? 0} recipient(s).`);
+    const accepted = info.accepted?.length ?? 0;
+    console.info(`[leads] ${formId} lead accepted by SMTP · id ${info.messageId} · accepted ${accepted} · rejected ${info.rejected?.length ?? 0} · ${info.response}`);
+    if (info.rejected?.length) console.warn("[leads] Rejected recipients:", info.rejected);
+    if (!accepted) {
+      console.error(`[leads] No recipient accepted — lead NOT delivered:
+${mail.text}`);
+      return { ok: false, reason: "failed" };
+    }
     return { ok: true };
   } catch (err) {
     const e = err as Error & { code?: string; responseCode?: number; command?: string; response?: string };

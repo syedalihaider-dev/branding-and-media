@@ -17,6 +17,8 @@ export type Lead = {
   pageUrl: string;
   visitor: Visitor;
   submittedAt: Date;
+  /** Why this looks automated, if it does. Delivered anyway, flagged. */
+  spamSignals?: string[];
 };
 
 /** Business is in Dallas — times read in Central, with UTC alongside. */
@@ -73,6 +75,7 @@ function blocks(lead: Lead) {
       rows: [
         { label: "Form", values: [lead.formName] },
         { label: "Page URL", values: [lead.pageUrl] },
+        ...(lead.spamSignals?.length ? [{ label: "Spam check", values: lead.spamSignals }] : []),
       ],
     },
     {
