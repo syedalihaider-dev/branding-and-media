@@ -28,7 +28,9 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [mega, setMega] = useState<GroupId | null>(null);
   // Images inside the mega menu load only once someone shows intent.
-  const [primed, setPrimed] = useState(false);
+  // Groups whose preview images may load — set on intent, one group at a time.
+  const [primed, setPrimed] = useState<Partial<Record<GroupId, true>>>({});
+  const prime = (id: GroupId) => setPrimed((p) => (p[id] ? p : { ...p, [id]: true }));
 
   // Mirror for non-React readers (scroll callbacks, timers).
   useEffect(() => {
@@ -131,7 +133,7 @@ export function Header() {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const onTriggerEnter = (id: GroupId) => {
-    setPrimed(true);
+    prime(id);
     if (!window.matchMedia("(pointer: fine)").matches) return;
     // Already open: switch instantly. Otherwise wait for intent.
     schedule(() => setMega(id), megaRef.current ? 0 : OPEN_DELAY);
@@ -208,10 +210,10 @@ export function Header() {
                   aria-controls={`mega-${group.id}`}
                   data-current={activeGroup === group.id || undefined}
                   onPointerEnter={() => onTriggerEnter(group.id)}
-                  onFocus={() => setPrimed(true)}
+                  onFocus={() => prime(group.id)}
                   onClick={() => {
                     window.clearTimeout(timer.current);
-                    setPrimed(true);
+                    prime(group.id);
                     setMega(expanded ? null : group.id);
                   }}
                 >

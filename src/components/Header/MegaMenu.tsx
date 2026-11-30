@@ -15,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * Desktop mega menu — one panel, three "chapters".
  * Why: each category is a small editorial spread rather than a list:
  * the category set as a headline, the services as a numbered index, and
- * a still from the showreel that wipes in for whichever service has focus.
+ * a dedicated photograph of the service that wipes in for whichever has focus.
  * Disclosure pattern (button + region), not an ARIA menu: links stay links.
  */
 export function MegaMenu({
@@ -25,7 +25,8 @@ export function MegaMenu({
   onNavigate,
 }: {
   active: GroupId | null;
-  primed: boolean;
+  /** Groups whose previews may load (set on trigger hover/focus). */
+  primed: Partial<Record<GroupId, true>>;
   pathname: string;
   onNavigate: () => void;
 }) {
@@ -146,10 +147,23 @@ export function MegaMenu({
 
               <figure className={styles.preview} data-mm-preview aria-hidden="true">
                 <div className={styles.frame}>
-                  {primed &&
+                  {/* Mounted only once this group shows intent (hover/focus on its trigger),
+                      then fetched eagerly so the first item switch never wipes in an empty frame. */}
+                  {(primed[g.id] || on) &&
                     g.services.map((s, i) => (
                       <div key={s.href} className={styles.shot} data-on={current === i}>
-                        <Image src={s.still.src} alt="" fill sizes="(min-width: 1180px) 24vw, 1px" />
+                        <Image
+                          src={s.image.src}
+                          alt=""
+                          fill
+                          loading="eager"
+                          fetchPriority={i === 0 ? "high" : "low"}
+                          sizes="(min-width: 1180px) 26vw, 1px"
+                          style={s.image.position ? { objectPosition: s.image.position } : undefined}
+                          onLoad={(e) => {
+                            e.currentTarget.dataset.loaded = "true";
+                          }}
+                        />
                       </div>
                     ))}
                 </div>

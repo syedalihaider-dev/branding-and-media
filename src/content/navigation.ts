@@ -1,5 +1,3 @@
-import { photos } from "./editorialImages";
-
 /**
  * Site navigation — single source of truth for the header, mega menu,
  * mobile menu and footer.
@@ -10,18 +8,26 @@ import { photos } from "./editorialImages";
  * All three groups are live.
  */
 
-export type Still = {
+/**
+ * Dedicated preview photograph for one service — shown in the desktop mega
+ * menu and the "related services" strip on service pages. One file per
+ * service, never shared: the picture should say what the service is.
+ * `position` is the CSS object-position that keeps the subject in frame
+ * when the landscape file is cropped into a tall preview.
+ */
+export type ServiceImage = {
   src: string;
   width: number;
   height: number;
+  alt: string;
+  position?: string;
 };
-
 export type ServiceLink = {
   label: string;
   href: string;
   /** One line for the mega menu. */
   blurb: string;
-  still: Still;
+  image: ServiceImage;
 };
 
 export type ServiceGroup = {
@@ -36,10 +42,31 @@ export type ServiceGroup = {
   services: ServiceLink[];
 };
 
-const still = (name: string): Still => ({
-  src: `/media/stills/${name}.webp`,
-  width: 1440,
-  height: 1070,
+/**
+ * Service preview photography — /public/media/menu/<slug>.webp, one per service.
+ * All CC0 / public domain (no attribution required), found via Openverse,
+ * re-encoded to WebP (≤1280px, light shared desaturation). Sources:
+ *
+ *  web-design-and-development           rawpixel.com/image/5926265       — wireframe sketchbook
+ *  search-engine-optimization           rawpixel.com/image/6112598       — search results on a phone
+ *  social-media-marketing               wordpress.org/photos/photo/449640f51e — ring light + camera
+ *  paid-advertising                     rawpixel.com/image/3285779       — digital billboards at night
+ *  kindle-management-and-book-marketing stocksnap.io/photo/kindle-ebook-B2D5FD96B5 — Kindle in hand
+ *  media-interviews-and-appearances     flickr.com/photos/125201706@N06/14543035276 — TV studio (NOAA, PD)
+ *  media-publications                   stocksnap.io/photo/magazine-book-OBGUXZX9T8 — magazine feature
+ *  online-reputation-management         stocksnap.io/photo/mobile-phone-MJBOYJ393J — phone at night
+ *  featured-media-placements            rawpixel.com/image/6312984       — press photographers (LoC)
+ *  media-copywriting                    stocksnap.io/photo/type-typewriter-5O5E77VOMX — "It starts with one word"
+ *  book-writing-editing                 rawpixel.com/image/5961489       — marking up a manuscript
+ *  blog-article-writing                 stocksnap.io/photo/laptop-mac-OR7D4PANCK — writer at a laptop
+ *  ghostwriting                         stocksnap.io/photo/writing-paper-1XBAS04FMB — faceless hands, pen
+ */
+const menuImage = (slug: string, width: number, height: number, alt: string, position?: string): ServiceImage => ({
+  src: `/media/menu/${slug}.webp`,
+  width,
+  height,
+  alt,
+  position,
 });
 
 export const serviceGroups: ServiceGroup[] = [
@@ -54,31 +81,31 @@ export const serviceGroups: ServiceGroup[] = [
         label: "Web Design & Development",
         href: "/web-design-and-development",
         blurb: "Websites designed around the people using them.",
-        still: still("screen"),
+        image: menuImage("web-design-and-development", 1024, 683, "A sketchbook of website wireframes — page grids, image blocks and navigation drawn in pen"),
       },
       {
         label: "Search Engine Optimization",
         href: "/search-engine-optimization",
         blurb: "Visibility for the searches that matter.",
-        still: still("lens"),
+        image: menuImage("search-engine-optimization", 1024, 683, "A page of search results on a phone screen, seen up close", "40% 50%"),
       },
       {
         label: "Social Media Marketing",
         href: "/social-media-marketing",
         blurb: "Content and communities worth following.",
-        still: still("duo"),
+        image: menuImage("social-media-marketing", 1280, 722, "A ring light and camera rigged on a tripod for a content shoot"),
       },
       {
         label: "Paid Advertising",
         href: "/paid-advertising",
         blurb: "Campaigns engineered for return, not reach alone.",
-        still: still("reach"),
+        image: menuImage("paid-advertising", 1024, 683, "Digital billboards glowing over a city street at night", "85% 50%"),
       },
       {
         label: "Kindle Management & Book Marketing",
         href: "/kindle-management-and-book-marketing",
         blurb: "Launch, rank and sell — for authors.",
-        still: still("reader"),
+        image: menuImage("kindle-management-and-book-marketing", 960, 636, "A Kindle e-reader held open at a page of a novel"),
       },
     ],
   },
@@ -93,25 +120,25 @@ export const serviceGroups: ServiceGroup[] = [
         label: "Media Interviews & Appearances",
         href: "/media-interviews-and-appearances",
         blurb: "TV, podcasts and stages — prepared and placed.",
-        still: still("storyteller"),
+        image: menuImage("media-interviews-and-appearances", 1024, 768, "A camera operator filming a seated interview on a television studio set", "35% 50%"),
       },
       {
         label: "Media Publications",
         href: "/media-publications",
         blurb: "Your story in the publications your audience reads.",
-        still: { src: "/media/editorial/stairs.webp", width: 1028, height: 771 },
+        image: menuImage("media-publications", 960, 638, "An open magazine feature, its headline set across a full-bleed photograph"),
       },
       {
         label: "Online Reputation Management",
         href: "/online-reputation-management",
         blurb: "What people find when they search your name.",
-        still: still("reflection"),
+        image: menuImage("online-reputation-management", 960, 778, "Hands holding up a phone in a night-lit street, its screen bright with an image", "38% 50%"),
       },
       {
         label: "Featured Media Placements",
         href: "/featured-media-placements",
         blurb: "Features that build authority, not just awareness.",
-        still: still("spotlight"),
+        image: menuImage("featured-media-placements", 695, 1024, "A pack of press photographers with cameras raised behind a police line"),
       },
     ],
   },
@@ -126,25 +153,25 @@ export const serviceGroups: ServiceGroup[] = [
         label: "Media Copywriting",
         href: "/media-copywriting",
         blurb: "Copy for ads, press and every screen in between.",
-        still: photos.copyTypebars,
+        image: menuImage("media-copywriting", 960, 640, "A typewriter with a line typed on the page: “It starts with one word”", "72% 50%"),
       },
       {
         label: "Book Writing & Editing",
         href: "/book-writing-editing",
         blurb: "From first draft to finished manuscript.",
-        still: photos.bookPages,
+        image: menuImage("book-writing-editing", 1024, 681, "A hand marking up a printed manuscript with a pen"),
       },
       {
         label: "Blog & Article Writing",
         href: "/blog-article-writing",
         blurb: "Thought leadership, published consistently.",
-        still: photos.blogMagazine,
+        image: menuImage("blog-article-writing", 960, 640, "Overhead view of a writer at a laptop, notebook open beside it"),
       },
       {
         label: "Ghostwriting",
         href: "/ghostwriting",
         blurb: "Your voice, your name — our pen.",
-        still: photos.ghostNib,
+        image: menuImage("ghostwriting", 960, 640, "An unseen writer’s hands, pen poised over a notebook, in black and white"),
       },
     ],
   },

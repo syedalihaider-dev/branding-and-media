@@ -54,7 +54,13 @@ export function ServiceRelated({
             <li key={s.href} className={styles.item} data-sr-item>
               <Link href={s.href} prefetch={prefetchFor(s.href)} className={styles.link}>
                 <span className={styles.media} aria-hidden="true">
-                  <Image src={s.still.src} alt="" fill sizes="(min-width: 900px) 30vw, 90vw" />
+                  <Image
+                    src={s.image.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 900px) 30vw, 90vw"
+                    style={s.image.position ? { objectPosition: s.image.position } : undefined}
+                  />
                 </span>
                 <span className={styles.num}>{pad(n)}</span>
                 <span className={styles.body}>
